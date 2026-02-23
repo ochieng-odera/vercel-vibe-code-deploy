@@ -4,8 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  url      = env("DATABASE_URL")
 }
 
 enum PostStatus {
@@ -20,12 +19,13 @@ enum SubscriberStatus {
 }
 
 model Author {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  posts     Post[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String       @id @default(uuid())
+  name        String
+  email       String       @unique
+  posts       Post[]
+  subscribers Subscriber[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 model Post {
@@ -47,8 +47,12 @@ model Post {
 
 model Subscriber {
   id        String           @id @default(uuid())
-  email     String           @unique
+  authorId  String?
+  author    Author?          @relation(fields: [authorId], references: [id])
+  email     String
   status    SubscriberStatus @default(ACTIVE)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+
+  @@index([authorId])
 }

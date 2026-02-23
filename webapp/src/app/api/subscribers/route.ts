@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
-    const { email } = await request.json();
+    const { email, authorId } = await request.json();
 
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return NextResponse.json(
@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    const existing = await prisma.subscriber.findUnique({
-      where: { email: normalizedEmail },
+    const existing = await prisma.subscriber.findFirst({
+      where: { email: normalizedEmail, authorId: authorId ?? null },
     });
 
     if (existing) {
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     await prisma.subscriber.create({
-      data: { email: normalizedEmail },
+      data: { email: normalizedEmail, authorId: authorId ?? null },
     });
 
     return NextResponse.json(

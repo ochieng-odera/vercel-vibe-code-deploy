@@ -1,19 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthor } from "@/lib/auth";
+import { getAuthenticatedAuthor, requireAuthor } from "@/lib/auth";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status");
-    const authorId = searchParams.get("authorId");
-
-    const where: Record<string, unknown> = {};
-    if (status) where.status = status;
-    if (authorId) where.authorId = authorId;
+    const author = await getAuthenticatedAuthor();
+    if (!author) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
     const posts = await prisma.post.findMany({
-      where,
+      where: { authorId: author.id },
       include: { author: { select: { id: true, name: true, email: true } } },
       orderBy: { createdAt: "desc" },
     });

@@ -69,7 +69,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           Subscribe to get notified when new posts are published.
         </p>
         <div className="flex justify-center">
-          <SubscribeForm />
+          <SubscribeForm authorId={post.authorId} />
         </div>
       </section>
     </div>

@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 
-export default function SubscribeForm() {
+interface SubscribeFormProps {
+  authorId?: string;
+}
+
+export default function SubscribeForm({ authorId }: SubscribeFormProps) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,7 +20,7 @@ export default function SubscribeForm() {
       const res = await fetch("/api/subscribers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, authorId }),
       });
 
       const data = await res.json();

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthor } from "@/lib/auth";
-import { resend } from "@/lib/resend";
+import { getResend } from "@/lib/resend";
 import { markdownToHtml, buildEmailHtml } from "@/lib/markdown";
 import { validateEmailSize } from "@/lib/sanitize";
 import { rateLimit } from "@/lib/rate-limit";
@@ -54,7 +54,7 @@ export async function POST(
     }
 
     const subscribers = await prisma.subscriber.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: "ACTIVE", authorId: author.id },
     });
 
     if (subscribers.length === 0) {
@@ -80,10 +80,10 @@ export async function POST(
         continue;
       }
 
-      const unsubscribeUrl = `${appUrl}/api/subscribers/unsubscribe?email=${encodeURIComponent(subscriber.email)}`;
+      const unsubscribeUrl = `${appUrl}/api/subscribers/unsubscribe?email=${encodeURIComponent(subscriber.email)}&authorId=${encodeURIComponent(author.id)}`;
       const emailHtml = buildEmailHtml(title, bodyHtml, unsubscribeUrl);
 
-      await resend.emails.send({
+      await getResend().emails.send({
         from: process.env.RESEND_FROM_EMAIL || "newsletter@example.com",
         to: subscriber.email,
         subject: title,

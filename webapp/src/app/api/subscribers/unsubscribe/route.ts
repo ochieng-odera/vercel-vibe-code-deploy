@@ -5,6 +5,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get("email");
+    const authorId = searchParams.get("authorId");
 
     if (!email) {
       return NextResponse.json(
@@ -13,8 +14,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const subscriber = await prisma.subscriber.findUnique({
-      where: { email: email.toLowerCase().trim() },
+    const subscriber = await prisma.subscriber.findFirst({
+      where: { email: email.toLowerCase().trim(), authorId: authorId ?? null },
     });
 
     if (!subscriber) {
